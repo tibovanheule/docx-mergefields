@@ -1,3 +1,4 @@
+import base64
 import pathlib
 import shlex
 import urllib.request
@@ -59,6 +60,12 @@ class IncludePictureField:
 
     def _find_picture(self, doc_path):
         path_str = self.tokens[1]
+
+        if path_str.startswith("data:"):
+            header, sep, payload = path_str.partition(",")
+            if sep and header.lower().endswith(";base64"):
+                return BytesIO(base64.b64decode(payload, validate=True))
+
         url_parts = urlparse(path_str)
 
         # Check for real network schemes, ignoring single-letter drive symbols
